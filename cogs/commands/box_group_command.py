@@ -3,9 +3,9 @@ from discord import app_commands
 from discord.ext import commands
 
 from config.current_setup import CC_GUILD_ID, STRAYMONS_GUILD_ID
+from utils.database.market_value_db import pokemon_autocomplete
 from utils.database.server_shop import box_item_autocomplete
 from utils.essentials.command_safe import run_command_safe
-from utils.essentials.pokemon_autocomplete import *
 from utils.essentials.role_checks import *
 from utils.group_func.box import *
 from utils.loggers.espeon_log import EspeonContext, espeon_log

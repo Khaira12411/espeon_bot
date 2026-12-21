@@ -5,11 +5,36 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from utils.database.market_value_db import (
+    normalize_pokemon_search_text,
+    pokemon_autocomplete as market_pokemon_autocomplete,
+)
 from utils.essentials.command_group_counter import *
 from utils.essentials.command_safe import run_command_safe
-from utils.essentials.pokemon_autocomplete import *
+from utils.essentials.pokemon_autocomplete import (
+    pokemon_autocomplete as chart_pokemon_autocomplete,
+)
 from utils.essentials.role_checks import *
 from utils.group_func.ev_tracker import *
+
+
+async def pokemon_autocomplete(
+    interaction: discord.Interaction, current: str
+) -> list[app_commands.Choice[str]]:
+    market_choices = await market_pokemon_autocomplete(interaction, current)
+    chart_choices = await chart_pokemon_autocomplete(interaction, current)
+    results = []
+    seen = set()
+    for choice in market_choices + chart_choices:
+        if choice.name == "No matches found":
+            continue
+        normalized = normalize_pokemon_search_text(choice.value)
+        if normalized not in seen:
+            results.append(choice)
+            seen.add(normalized)
+        if len(results) == 25:
+            break
+    return results or [app_commands.Choice(name="No matches found", value=current or "")]
 
 
 # 🟡────────────────────────────────────────────
